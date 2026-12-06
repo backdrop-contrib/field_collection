@@ -1022,7 +1022,14 @@ function field_collection_entity_preload($entities, $langcode, &$items, $fields)
  * @see http://drupal.org/node/1354
  */
 function field_collection_field_formatter_prepare_view($entity_type, $entities, $field, $instances, $langcode, &$items, $displays) {
-  $fields = field_read_fields(array('type' => 'field_collection'));
+  // Use the cached field map instead of field_read_fields().
+  // Only the field names are used here.
+  $fields = array();
+  foreach (field_info_field_map() as $field_name => $field_info) {
+    if ($field_info['type'] == 'field_collection') {
+      $fields[$field_name] = $field_info;
+    }
+  }
   field_collection_entity_preload($entities, $langcode, $items, $fields);
 }
 
